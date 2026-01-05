@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>Özür 💗</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+*{box-sizing:border-box;font-family:'Segoe UI',sans-serif}
+body{
+margin:0;
+overflow:hidden;
+background:#ffd6e8;
+}
+
+/* Kalpler */
+.heart{
+position:absolute;
+color:#ff5fa2;
+font-size:14px;
+animation:float 7s linear infinite;
+opacity:.6;
+}
+@keyframes float{
+from{transform:translateY(110vh)}
+to{transform:translateY(-10vh)}
+}
+
+/* Ekran */
+.screen{
+display:none;
+position:absolute;
+top:0;left:0;
+width:100%;
+height:100%;
+padding:30px;
+text-align:center;
+color:#b0005a;
+}
+.active{display:block}
+
+button{
+padding:14px 30px;
+border:none;
+border-radius:30px;
+background:#ff5fa2;
+color:white;
+font-size:18px;
+cursor:pointer;
+margin:10px;
+}
+button:hover{background:#ff2f86}
+
+/* Oyun alanı */
+#gameArea{
+width:100%;
+height:60vh;
+background:#fff0f6;
+border-radius:20px;
+position:relative;
+overflow:hidden;
+margin-top:20px;
+}
+
+#penguin{
+position:absolute;
+bottom:10px;
+left:50%;
+transform:translateX(-50%);
+font-size:48px;
+}
+
+.fall{
+position:absolute;
+top:-30px;
+font-size:26px;
+color:#c77dff;
+}
+
+#bar{
+position:fixed;
+bottom:20px;
+right:20px;
+width:180px;
+height:20px;
+border:2px solid #b0005a;
+border-radius:10px;
+background:white;
+overflow:hidden;
+}
+#fill{
+height:100%;
+width:0%;
+background:#c77dff;
+}
+</style>
+</head>
+
+<body>
+
+<!-- AÇILIŞ -->
+<div id="s1" class="screen active">
+<h2>Hazırsan başlıyorum 💗</h2>
+<button onclick="go('s2')">Hazırım</button>
+</div>
+
+<!-- YAZI -->
+<div id="s2" class="screen">
+<p>
+Seninle minik bir oyun oynayacağız.<br><br>
+Kaybetsen de kazansan da<br>
+benim için değerlisin 😌
+</p>
+<button onclick="startGame()">Başlayalım</button>
+</div>
+
+<!-- OYUN -->
+<div id="game" class="screen">
+<h3>Lila kalpleri topla 💜</h3>
+<p>10 kalp topla</p>
+<div id="gameArea">
+<div id="penguin">🐧</div>
+</div>
+<div id="bar"><div id="fill"></div></div>
+</div>
+
+<!-- SON -->
+<div id="end" class="screen">
+<p>
+Biliyorum bazen kırıyoruz, bazen üzülüyoruz…<br><br>
+Ama sen benim canımsın 💗<br>
+Bunu bil yeter.
+</p>
+<button onclick="alert('💗')">Son</button>
+</div>
+
+<script>
+/* ekran geçiş */
+function go(id){
+document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+}
+
+/* kalpler */
+setInterval(()=>{
+let h=document.createElement('div');
+h.className='heart';
+h.innerHTML='💗';
+h.style.left=Math.random()*100+'vw';
+h.style.animationDuration=5+Math.random()*4+'s';
+document.body.appendChild(h);
+setTimeout(()=>h.remove(),9000);
+},300);
+
+/* oyun */
+let collected=0;
+let penguinX=50;
+const penguin=document.getElementById('penguin');
+const fill=document.getElementById('fill');
+const area=document.getElementById('gameArea');
+
+document.addEventListener('keydown',e=>{
+if(e.key==='ArrowLeft') penguinX-=4;
+if(e.key==='ArrowRight') penguinX+=4;
+penguinX=Math.max(0,Math.min(90,penguinX));
+penguin.style.left=penguinX+'%';
+});
+
+function startGame(){
+go('game');
+let spawn=setInterval(()=>{
+let heart=document.createElement('div');
+heart.className='fall';
+heart.innerHTML='💜';
+heart.style.left=Math.random()*90+'%';
+area.appendChild(heart);
+
+let y=0;
+let fall=setInterval(()=>{
+y+=4;
+heart.style.top=y+'px';
+
+let h=heart.getBoundingClientRect();
+let p=penguin.getBoundingClientRect();
+
+if(h.bottom>p.top && h.left<p.right && h.right>p.left){
+collected++;
+fill.style.width=(collected/10*100)+'%';
+heart.remove();
+clearInterval(fall);
+if(collected>=10){
+clearInterval(spawn);
+setTimeout(()=>go('end'),500);
+}
+}
+if(y>area.offsetHeight){
+heart.remove();
+clearInterval(fall);
+}
+},30);
+},700);
+}
+</script>
+
+</body>
+</html>
